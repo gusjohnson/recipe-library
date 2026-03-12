@@ -1,65 +1,113 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Link from "next/link";
+
+interface Recipe {
+  id: string;
+  title: string;
+  description: string | null;
+  tags: string | null;
+  createdAt: string;
+  _count: { cookLogs: number; comments: number };
+  cookLogs: { cookedAt: string; rating: number | null }[];
+}
+
+export default function HomePage() {
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/recipes")
+      .then((r) => r.json())
+      .then((data) => {
+        setRecipes(data);
+        setLoading(false);
+      });
+  }, []);
+
+  const filtered = recipes.filter((r) => {
+    const q = search.toLowerCase();
+    return (
+      r.title.toLowerCase().includes(q) ||
+      (r.description ?? "").toLowerCase().includes(q) ||
+      (r.tags ?? "").toLowerCase().includes(q)
+    );
+  });
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-stone-800">My Recipes</h1>
+        <Link
+          href="/recipes/new"
+          className="bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-800 transition-colors"
+        >
+          + New Recipe
+        </Link>
+      </div>
+
+      <input
+        type="text"
+        placeholder="Search recipes..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="w-full mb-6 px-4 py-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+      />
+
+      {loading ? (
+        <p className="text-stone-500">Loading...</p>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-16 text-stone-400">
+          <p className="text-lg mb-2">No recipes yet.</p>
+          <Link href="/recipes/new" className="text-amber-700 underline">
+            Add your first recipe
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      ) : (
+        <div className="grid gap-4">
+          {filtered.map((recipe) => (
+            <Link
+              key={recipe.id}
+              href={`/recipes/${recipe.id}`}
+              className="bg-white rounded-xl shadow-sm border border-stone-200 p-5 hover:shadow-md transition-shadow block"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-stone-800">{recipe.title}</h2>
+                  {recipe.description && (
+                    <p className="text-stone-500 text-sm mt-1 line-clamp-2">{recipe.description}</p>
+                  )}
+                  {recipe.tags && (
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {recipe.tags.split(",").map((tag) => (
+                        <span
+                          key={tag}
+                          className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full"
+                        >
+                          {tag.trim()}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="text-right text-xs text-stone-400 ml-4 shrink-0">
+                  <div>Made {recipe._count.cookLogs}x</div>
+                  {recipe.cookLogs[0] && (
+                    <div>
+                      Last: {new Date(recipe.cookLogs[0].cookedAt).toLocaleDateString()}
+                    </div>
+                  )}
+                  {recipe.cookLogs[0]?.rating && (
+                    <div>{"★".repeat(recipe.cookLogs[0].rating)}</div>
+                  )}
+                </div>
+              </div>
+            </Link>
+          ))}
         </div>
-      </main>
+      )}
     </div>
   );
 }
