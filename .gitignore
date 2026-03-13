@@ -12,6 +12,13 @@
 
 # testing
 /coverage
+/test.db
+
+# database
+*.db
+
+# local launcher
+start.command
 
 # next.js
 /.next/

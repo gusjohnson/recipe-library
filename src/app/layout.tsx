@@ -24,10 +24,7 @@ export default function RootLayout({
               <Link href="/" className="hover:text-amber-200 transition-colors">
                 Recipes
               </Link>
-              <Link href="/recipes/new" className="hover:text-amber-200 transition-colors">
-                + New Recipe
-              </Link>
-              <Link href="/ai" className="hover:text-amber-200 transition-colors">
+<Link href="/ai" className="hover:text-amber-200 transition-colors">
                 AI Assistant
               </Link>
             </nav>

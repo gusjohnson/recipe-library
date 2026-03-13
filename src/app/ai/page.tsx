@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import ReactMarkdown from "react-markdown";
 
 interface Recipe {
   id: string;
@@ -12,16 +11,27 @@ interface Recipe {
   instructions: string;
 }
 
+interface SuggestedRecipe {
+  title: string;
+  description?: string;
+  ingredients: string;
+  instructions: string;
+  tags?: string;
+}
+
 function AIAssistantContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const recipeId = searchParams.get("recipeId");
 
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [selectedRecipeId, setSelectedRecipeId] = useState(recipeId ?? "");
   const [mode, setMode] = useState<"suggest" | "enhance">(recipeId ? "enhance" : "suggest");
   const [message, setMessage] = useState("");
-  const [response, setResponse] = useState("");
+  const [responseText, setResponseText] = useState("");
+  const [suggestedRecipe, setSuggestedRecipe] = useState<SuggestedRecipe | null>(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetch("/api/recipes")
@@ -31,51 +41,66 @@ function AIAssistantContent() {
 
   const selectedRecipe = recipes.find((r) => r.id === selectedRecipeId);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function runAI(messageOverride?: string) {
     setLoading(true);
-    setResponse("");
+    setResponseText("");
+    setSuggestedRecipe(null);
 
     const res = await fetch("/api/ai", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         mode,
-        message,
+        message: messageOverride ?? message,
         recipe: mode === "enhance" ? selectedRecipe : undefined,
       }),
     });
 
     const data = await res.json();
-    setResponse(data.response);
+    setResponseText(data.text ?? "");
+    if (data.recipe) setSuggestedRecipe(data.recipe);
     setLoading(false);
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    runAI();
+  }
+
+  async function handleSaveRecipe() {
+    if (!suggestedRecipe) return;
+    setSaving(true);
+    const res = await fetch("/api/recipes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(suggestedRecipe),
+    });
+    if (res.ok) {
+      const saved = await res.json();
+      router.push(`/recipes/${saved.id}`);
+    } else {
+      setSaving(false);
+    }
   }
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm">← Back</Link>
-        <h1 className="text-2xl font-bold">AI Assistant</h1>
-      </div>
+      <h1 className="text-2xl font-bold mb-6">AI Assistant</h1>
 
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
         <div className="flex gap-2 mb-4">
           <button
-            onClick={() => setMode("suggest")}
+            onClick={() => { setMode("suggest"); setResponseText(""); setSuggestedRecipe(null); }}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              mode === "suggest"
-                ? "bg-amber-700 text-white"
-                : "border border-stone-300 hover:bg-stone-50"
+              mode === "suggest" ? "bg-amber-700 text-white" : "border border-stone-300 hover:bg-stone-50"
             }`}
           >
             Suggest New Recipe
           </button>
           <button
-            onClick={() => setMode("enhance")}
+            onClick={() => { setMode("enhance"); setResponseText(""); setSuggestedRecipe(null); }}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              mode === "enhance"
-                ? "bg-amber-700 text-white"
-                : "border border-stone-300 hover:bg-stone-50"
+              mode === "enhance" ? "bg-amber-700 text-white" : "border border-stone-300 hover:bg-stone-50"
             }`}
           >
             Enhance Existing Recipe
@@ -117,26 +142,60 @@ function AIAssistantContent() {
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading || (mode === "enhance" && !selectedRecipeId)}
-            className="bg-amber-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
-          >
-            {loading ? "Thinking..." : "Ask AI"}
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={loading || (mode === "enhance" && !selectedRecipeId)}
+              className="bg-amber-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+            >
+              {loading ? "Thinking..." : "Ask AI"}
+            </button>
+            {mode === "suggest" && (
+              <button
+                type="button"
+                onClick={() => { setMessage(""); runAI(""); }}
+                disabled={loading}
+                className="px-6 py-2 rounded-lg font-medium border border-stone-300 hover:bg-stone-50 transition-colors disabled:opacity-50"
+              >
+                Surprise me
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
       {loading && (
         <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 text-stone-400 text-sm">
-          Claude is thinking...
+          Thinking...
         </div>
       )}
 
-      {response && (
+      {responseText && (
         <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6">
-          <h2 className="font-semibold text-stone-700 mb-3 text-sm uppercase tracking-wide">Response</h2>
-          <pre className="text-sm text-stone-700 whitespace-pre-wrap font-sans leading-relaxed">{response}</pre>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold text-stone-700 text-sm uppercase tracking-wide">Response</h2>
+            <div className="flex gap-2">
+              <button
+                onClick={() => runAI()}
+                disabled={loading}
+                className="text-sm px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-50 transition-colors disabled:opacity-50"
+              >
+                {loading ? "Thinking..." : "Regenerate"}
+              </button>
+              {suggestedRecipe && (
+                <button
+                  onClick={handleSaveRecipe}
+                  disabled={saving}
+                  className="bg-amber-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+                >
+                  {saving ? "Saving..." : "Save Recipe"}
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="prose prose-stone prose-sm max-w-none">
+            <ReactMarkdown>{responseText}</ReactMarkdown>
+          </div>
         </div>
       )}
     </div>
