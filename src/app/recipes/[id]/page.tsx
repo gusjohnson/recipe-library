@@ -65,15 +65,17 @@ export default function RecipeDetailPage() {
   async function handleLogSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSavingLog(true);
-    await fetch(`/api/recipes/${id}/cook-logs`, {
+    const res = await fetch(`/api/recipes/${id}/cook-logs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(logForm),
     });
-    setLogForm({ cookedAt: "", rating: "", notes: "" });
-    setShowLogForm(false);
+    if (res.ok) {
+      setLogForm({ cookedAt: "", rating: "", notes: "" });
+      setShowLogForm(false);
+      loadRecipe();
+    }
     setSavingLog(false);
-    loadRecipe();
   }
 
   async function handleDeleteLog(logId: string) {

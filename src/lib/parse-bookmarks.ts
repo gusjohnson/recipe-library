@@ -63,6 +63,23 @@ const RECIPE_KEYWORDS = [
   "stir-fry",
   "marinade",
   "sauce",
+  "instant pot",
+  "instantpot",
+  "instant-pot",
+  "crock pot",
+  "crockpot",
+  "crock-pot",
+  "slow cook",
+  "slowcook",
+  "slow-cook",
+  "pressure cook",
+  "pressurecook",
+  "pressure-cook",
+  "air fryer",
+  "airfryer",
+  "air-fryer",
+  "skillet",
+  "dutch oven",
 ];
 
 const NON_RECIPE_DOMAINS = [
