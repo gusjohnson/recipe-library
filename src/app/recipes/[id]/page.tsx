@@ -135,9 +135,13 @@ export default function RecipeDetailPage() {
         {recipe.tags && (
           <div className="flex flex-wrap gap-1 mb-4">
             {recipe.tags.split(",").map((tag) => (
-              <span key={tag} className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full">
+              <Link
+                key={tag}
+                href={`/tags/${encodeURIComponent(tag.trim())}`}
+                className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full hover:bg-amber-200 transition-colors"
+              >
                 {tag.trim()}
-              </span>
+              </Link>
             ))}
           </div>
         )}

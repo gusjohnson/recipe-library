@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface Recipe {
   id: string;
@@ -14,6 +15,7 @@ interface Recipe {
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -82,12 +84,17 @@ export default function HomePage() {
                   {recipe.tags && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {recipe.tags.split(",").map((tag) => (
-                        <span
+                        <button
                           key={tag}
-                          className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            router.push(`/tags/${encodeURIComponent(tag.trim())}`);
+                          }}
+                          className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full hover:bg-amber-200 transition-colors cursor-pointer"
                         >
                           {tag.trim()}
-                        </span>
+                        </button>
                       ))}
                     </div>
                   )}

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-export default function NewRecipePage() {
+function NewRecipeForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -15,6 +16,28 @@ export default function NewRecipePage() {
     tags: "",
     source: "",
   });
+
+  useEffect(() => {
+    if (searchParams.get("import") === "true") {
+      const stored = sessionStorage.getItem("importedRecipe");
+      if (stored) {
+        try {
+          const recipe = JSON.parse(stored);
+          setForm({
+            title: recipe.title || "",
+            description: recipe.description || "",
+            ingredients: recipe.ingredients || "",
+            instructions: recipe.instructions || "",
+            tags: recipe.tags || "",
+            source: recipe.source || "",
+          });
+        } catch {
+          // ignore parse errors
+        }
+        sessionStorage.removeItem("importedRecipe");
+      }
+    }
+  }, [searchParams]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -125,5 +148,13 @@ export default function NewRecipePage() {
         </div>
       </form>
     </div>
+  );
+}
+
+export default function NewRecipePage() {
+  return (
+    <Suspense fallback={<p className="text-stone-500">Loading...</p>}>
+      <NewRecipeForm />
+    </Suspense>
   );
 }
