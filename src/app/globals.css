@@ -2,8 +2,12 @@
 @plugin "@tailwindcss/typography";
 
 :root {
-  --background: #ffffff;
+  --background: #fff5f5;
   --foreground: #171717;
+}
+
+html {
+  background: var(--background);
 }
 
 @theme inline {

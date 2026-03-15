@@ -61,10 +61,8 @@ function NewRecipeForm() {
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm">← Back</Link>
-        <h1 className="text-2xl font-bold">New Recipe</h1>
-      </div>
+      <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm inline-block mb-2">← Back</Link>
+      <h1 className="text-2xl font-bold mb-6">New Recipe</h1>
       <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 space-y-4">
         <div>
           <label className="block text-sm font-medium text-stone-700 mb-1">Title *</label>
@@ -73,7 +71,7 @@ function NewRecipeForm() {
             value={form.title}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
           />
         </div>
         <div>
@@ -82,7 +80,7 @@ function NewRecipeForm() {
             name="description"
             value={form.description}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
           />
         </div>
         <div>
@@ -93,8 +91,8 @@ function NewRecipeForm() {
             onChange={handleChange}
             required
             rows={6}
-            placeholder="One ingredient per line"
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 font-mono text-sm"
+            placeholder="The good stuff, one per line"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 font-mono text-sm"
           />
         </div>
         <div>
@@ -105,8 +103,8 @@ function NewRecipeForm() {
             onChange={handleChange}
             required
             rows={8}
-            placeholder="Step-by-step instructions"
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 font-mono text-sm"
+            placeholder="Walk us through the magic..."
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 font-mono text-sm"
           />
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -117,7 +115,7 @@ function NewRecipeForm() {
               value={form.tags}
               onChange={handleChange}
               placeholder="e.g. pasta, italian, quick"
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
             />
           </div>
           <div>
@@ -127,7 +125,7 @@ function NewRecipeForm() {
               value={form.source}
               onChange={handleChange}
               placeholder="URL or book name"
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
             />
           </div>
         </div>
@@ -135,7 +133,7 @@ function NewRecipeForm() {
           <button
             type="submit"
             disabled={saving}
-            className="bg-amber-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+            className="bg-rose-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Recipe"}
           </button>

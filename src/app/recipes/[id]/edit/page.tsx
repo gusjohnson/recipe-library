@@ -57,10 +57,8 @@ export default function EditRecipePage() {
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href={`/recipes/${id}`} className="text-stone-400 hover:text-stone-600 text-sm">← Back</Link>
-        <h1 className="text-2xl font-bold">Edit Recipe</h1>
-      </div>
+      <Link href={`/recipes/${id}`} className="text-stone-400 hover:text-stone-600 text-sm inline-block mb-2">← Back</Link>
+      <h1 className="text-2xl font-bold mb-6">Edit Recipe</h1>
       <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 space-y-4">
         <div>
           <label className="block text-sm font-medium text-stone-700 mb-1">Title *</label>
@@ -69,7 +67,7 @@ export default function EditRecipePage() {
             value={form.title}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
           />
         </div>
         <div>
@@ -78,7 +76,7 @@ export default function EditRecipePage() {
             name="description"
             value={form.description}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
           />
         </div>
         <div>
@@ -89,7 +87,7 @@ export default function EditRecipePage() {
             onChange={handleChange}
             required
             rows={6}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 font-mono text-sm"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 font-mono text-sm"
           />
         </div>
         <div>
@@ -100,7 +98,7 @@ export default function EditRecipePage() {
             onChange={handleChange}
             required
             rows={8}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 font-mono text-sm"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 font-mono text-sm"
           />
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -111,7 +109,7 @@ export default function EditRecipePage() {
               value={form.tags}
               onChange={handleChange}
               placeholder="e.g. pasta, italian, quick"
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
             />
           </div>
           <div>
@@ -121,7 +119,7 @@ export default function EditRecipePage() {
               value={form.source}
               onChange={handleChange}
               placeholder="URL or book name"
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
             />
           </div>
         </div>
@@ -129,7 +127,7 @@ export default function EditRecipePage() {
           <button
             type="submit"
             disabled={saving}
-            className="bg-amber-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+            className="bg-rose-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>

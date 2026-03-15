@@ -235,12 +235,10 @@ export default function ImportPage() {
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm">
-          ← All Recipes
-        </Link>
-        <h1 className="text-2xl font-bold text-stone-800">Import Recipes</h1>
-      </div>
+      <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm inline-block mb-2">
+        ← All Recipes
+      </Link>
+      <h1 className="text-2xl font-bold text-stone-800 mb-6">Import Recipes</h1>
 
       {/* Mode tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
@@ -249,7 +247,7 @@ export default function ImportPage() {
             onClick={() => setMode("url")}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               mode === "url"
-                ? "bg-amber-700 text-white"
+                ? "bg-rose-700 text-white"
                 : "border border-stone-300 hover:bg-stone-50"
             }`}
           >
@@ -259,7 +257,7 @@ export default function ImportPage() {
             onClick={() => setMode("bookmarks")}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               mode === "bookmarks"
-                ? "bg-amber-700 text-white"
+                ? "bg-rose-700 text-white"
                 : "border border-stone-300 hover:bg-stone-50"
             }`}
           >
@@ -279,13 +277,13 @@ export default function ImportPage() {
                 onChange={(e) => setUrl(e.target.value)}
                 required
                 placeholder="https://www.example.com/recipe/..."
-                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
               />
             </div>
             <button
               type="submit"
               disabled={importing}
-              className="bg-amber-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+              className="bg-rose-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
             >
               {importing ? "Importing..." : "Import Recipe"}
             </button>
@@ -323,7 +321,7 @@ export default function ImportPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => toggleAll(true)}
-                      className="text-xs text-amber-700 hover:underline"
+                      className="text-xs text-rose-700 hover:underline"
                     >
                       Select all
                     </button>
@@ -353,7 +351,7 @@ export default function ImportPage() {
                             )
                           )
                         }
-                        className="accent-amber-700"
+                        className="accent-rose-700"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-stone-700 truncate">
@@ -362,7 +360,7 @@ export default function ImportPage() {
                         <p className="text-xs text-stone-400 truncate">{item.url}</p>
                       </div>
                       {item.status === "importing" && (
-                        <span className="text-xs text-amber-600 shrink-0">Importing...</span>
+                        <span className="text-xs text-rose-600 shrink-0">Importing...</span>
                       )}
                       {item.status === "success" && (
                         <span className="text-xs text-green-600 shrink-0">Done</span>
@@ -384,7 +382,7 @@ export default function ImportPage() {
                     <button
                       onClick={handleBulkImport}
                       disabled={pendingSelected === 0}
-                      className="bg-amber-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+                      className="bg-rose-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
                     >
                       Import {pendingSelected} Selected
                     </button>
@@ -427,7 +425,7 @@ export default function ImportPage() {
               <button
                 onClick={handleSaveRecipe}
                 disabled={saving}
-                className="bg-amber-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+                className="bg-rose-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save Recipe"}
               </button>
@@ -445,7 +443,7 @@ export default function ImportPage() {
               {importedRecipe.tags.split(",").map((tag) => (
                 <span
                   key={tag}
-                  className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full"
+                  className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full"
                 >
                   {tag.trim()}
                 </span>
@@ -488,7 +486,7 @@ export default function ImportPage() {
               <button
                 onClick={handleSaveAll}
                 disabled={savingAll}
-                className="bg-amber-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-800 transition-colors disabled:opacity-50"
+                className="bg-rose-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
               >
                 {savingAll ? "Saving..." : `Save All (${successCount})`}
               </button>
@@ -512,7 +510,7 @@ export default function ImportPage() {
                         {item.recipe.tags.split(",").map((tag) => (
                           <span
                             key={tag}
-                            className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded-full"
+                            className="bg-rose-100 text-rose-800 text-[10px] px-1.5 py-0.5 rounded-full"
                           >
                             {tag.trim()}
                           </span>
@@ -524,7 +522,7 @@ export default function ImportPage() {
                   {item.status === "success" && (
                     <button
                       onClick={() => handleSaveSingle(item)}
-                      className="text-sm text-amber-700 hover:underline ml-3 shrink-0"
+                      className="text-sm text-rose-700 hover:underline ml-3 shrink-0"
                     >
                       Save
                     </button>
@@ -552,7 +550,7 @@ export default function ImportPage() {
         <div className="mt-4">
           <div className="w-full bg-stone-200 rounded-full h-2">
             <div
-              className="bg-amber-600 h-2 rounded-full transition-all"
+              className="bg-rose-600 h-2 rounded-full transition-all"
               style={{
                 width: `${(bulkProgress.done / bulkProgress.total) * 100}%`,
               }}

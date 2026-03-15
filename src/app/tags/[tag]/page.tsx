@@ -31,15 +31,12 @@ export default function TagPage() {
 
   return (
     <div>
-      <div className="flex items-center gap-3 mb-6">
-        <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm">
-          ← All Recipes
-        </Link>
-      </div>
-
+      <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm inline-block mb-2">
+        ← All Recipes
+      </Link>
       <h1 className="text-2xl font-bold text-stone-800 mb-6">
         Recipes tagged{" "}
-        <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xl">
+        <span className="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xl">
           {decodedTag}
         </span>
       </h1>
@@ -73,8 +70,8 @@ export default function TagPage() {
                           key={t}
                           className={`text-xs px-2 py-0.5 rounded-full ${
                             t.trim().toLowerCase() === decodedTag.toLowerCase()
-                              ? "bg-amber-200 text-amber-900 font-medium"
-                              : "bg-amber-100 text-amber-800"
+                              ? "bg-rose-200 text-rose-900 font-medium"
+                              : "bg-rose-100 text-rose-800"
                           }`}
                         >
                           {t.trim()}
