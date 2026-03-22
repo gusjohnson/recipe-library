@@ -28,18 +28,32 @@ export default function HomePage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [greeting, setGreeting] = useState("");
   useEffect(() => {
     setGreeting(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
   }, []);
 
-  useEffect(() => {
+  function loadRecipes() {
+    setLoading(true);
+    setError("");
     fetch("/api/recipes")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed to load recipes");
+        return r.json();
+      })
       .then((data) => {
         setRecipes(data);
         setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
       });
+  }
+
+  useEffect(() => {
+    loadRecipes();
   }, []);
 
   const filtered = recipes.filter((r) => {
@@ -64,7 +78,9 @@ export default function HomePage() {
       </div>
       <p className="text-stone-400 text-sm mb-6">{greeting}</p>
 
+      <label htmlFor="recipe-search" className="sr-only">Search recipes</label>
       <input
+        id="recipe-search"
         type="text"
         placeholder="Search for something tasty..."
         value={search}
@@ -72,7 +88,17 @@ export default function HomePage() {
         className="w-full mb-6 px-4 py-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
       />
 
-      {loading ? (
+      {error ? (
+        <div className="text-center py-16">
+          <p className="text-red-600 mb-2">{error}</p>
+          <button
+            onClick={loadRecipes}
+            className="text-sm text-rose-700 hover:underline"
+          >
+            Try again
+          </button>
+        </div>
+      ) : loading ? (
         <p className="text-stone-500 text-center py-16">Rummaging through the pantry...</p>
       ) : filtered.length === 0 && search ? (
         <div className="text-center py-16 text-stone-400">
@@ -116,17 +142,26 @@ export default function HomePage() {
                   {recipe.tags && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {recipe.tags.split(",").map((tag) => (
-                        <button
+                        <span
                           key={tag}
+                          role="link"
+                          tabIndex={0}
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
                             router.push(`/tags/${encodeURIComponent(tag.trim())}`);
                           }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              router.push(`/tags/${encodeURIComponent(tag.trim())}`);
+                            }
+                          }}
                           className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full hover:bg-rose-200 transition-colors cursor-pointer"
                         >
                           {tag.trim()}
-                        </button>
+                        </span>
                       ))}
                     </div>
                   )}
@@ -139,7 +174,9 @@ export default function HomePage() {
                     </div>
                   )}
                   {recipe.cookLogs[0]?.rating && (
-                    <div>{"★".repeat(recipe.cookLogs[0].rating)}</div>
+                    <div aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
+                      {"★".repeat(recipe.cookLogs[0].rating)}
+                    </div>
                   )}
                 </div>
               </div>

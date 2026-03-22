@@ -242,9 +242,10 @@ export default function ImportPage() {
 
       {/* Mode tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
-        <div className="flex gap-2 mb-4">
+        <div className="flex gap-2 mb-4" role="group" aria-label="Import mode">
           <button
             onClick={() => setMode("url")}
+            aria-pressed={mode === "url"}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               mode === "url"
                 ? "bg-rose-700 text-white"
@@ -255,6 +256,7 @@ export default function ImportPage() {
           </button>
           <button
             onClick={() => setMode("bookmarks")}
+            aria-pressed={mode === "bookmarks"}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               mode === "bookmarks"
                 ? "bg-rose-700 text-white"
@@ -268,10 +270,11 @@ export default function ImportPage() {
         {mode === "url" && (
           <form onSubmit={handleUrlImport} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
+              <label htmlFor="import-url" className="block text-sm font-medium text-stone-700 mb-1">
                 Recipe URL
               </label>
               <input
+                id="import-url"
                 type="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
@@ -548,7 +551,14 @@ export default function ImportPage() {
       {/* Bulk progress bar */}
       {bulkRunning && (
         <div className="mt-4">
-          <div className="w-full bg-stone-200 rounded-full h-2">
+          <div
+            className="w-full bg-stone-200 rounded-full h-2"
+            role="progressbar"
+            aria-valuenow={bulkProgress.done}
+            aria-valuemin={0}
+            aria-valuemax={bulkProgress.total}
+            aria-label={`Importing ${bulkProgress.done} of ${bulkProgress.total}`}
+          >
             <div
               className="bg-rose-600 h-2 rounded-full transition-all"
               style={{

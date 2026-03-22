@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
 interface Recipe {
@@ -16,17 +16,32 @@ interface Recipe {
 
 export default function TagPage() {
   const { tag } = useParams<{ tag: string }>();
+  const router = useRouter();
   const decodedTag = decodeURIComponent(tag);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
+  function loadRecipes() {
+    setLoading(true);
+    setError("");
     fetch(`/api/tags/${encodeURIComponent(decodedTag)}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed to load recipes");
+        return r.json();
+      })
       .then((data) => {
         setRecipes(data);
         setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
       });
+  }
+
+  useEffect(() => {
+    loadRecipes();
   }, [decodedTag]);
 
   return (
@@ -41,7 +56,12 @@ export default function TagPage() {
         </span>
       </h1>
 
-      {loading ? (
+      {error ? (
+        <div className="text-center py-16">
+          <p className="text-red-600 mb-2">{error}</p>
+          <button onClick={loadRecipes} className="text-sm text-rose-700 hover:underline">Try again</button>
+        </div>
+      ) : loading ? (
         <p className="text-stone-500">Loading...</p>
       ) : recipes.length === 0 ? (
         <p className="text-stone-400">No recipes with this tag.</p>
@@ -68,10 +88,24 @@ export default function TagPage() {
                       {recipe.tags.split(",").map((t) => (
                         <span
                           key={t}
-                          className={`text-xs px-2 py-0.5 rounded-full ${
+                          role="link"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            router.push(`/tags/${encodeURIComponent(t.trim())}`);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              router.push(`/tags/${encodeURIComponent(t.trim())}`);
+                            }
+                          }}
+                          className={`text-xs px-2 py-0.5 rounded-full cursor-pointer ${
                             t.trim().toLowerCase() === decodedTag.toLowerCase()
                               ? "bg-rose-200 text-rose-900 font-medium"
-                              : "bg-rose-100 text-rose-800"
+                              : "bg-rose-100 text-rose-800 hover:bg-rose-200 transition-colors"
                           }`}
                         >
                           {t.trim()}
@@ -91,7 +125,9 @@ export default function TagPage() {
                     </div>
                   )}
                   {recipe.cookLogs[0]?.rating && (
-                    <div>{"★".repeat(recipe.cookLogs[0].rating)}</div>
+                    <div aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
+                      {"★".repeat(recipe.cookLogs[0].rating)}
+                    </div>
                   )}
                 </div>
               </div>

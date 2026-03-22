@@ -30,8 +30,10 @@ function AIAssistantContent() {
   const [message, setMessage] = useState("");
   const [responseText, setResponseText] = useState("");
   const [suggestedRecipe, setSuggestedRecipe] = useState<SuggestedRecipe | null>(null);
+  const [passedRecipes, setPassedRecipes] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetch("/api/recipes")
@@ -42,23 +44,36 @@ function AIAssistantContent() {
   const selectedRecipe = recipes.find((r) => r.id === selectedRecipeId);
 
   async function runAI(messageOverride?: string) {
+    // Track the current suggestion as "passed" if regenerating
+    if (suggestedRecipe?.title) {
+      setPassedRecipes((prev) => [...prev, suggestedRecipe.title]);
+    }
+
     setLoading(true);
     setResponseText("");
     setSuggestedRecipe(null);
+    setError("");
 
-    const res = await fetch("/api/ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        mode,
-        message: messageOverride ?? message,
-        recipe: mode === "enhance" ? selectedRecipe : undefined,
-      }),
-    });
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode,
+          message: messageOverride ?? message,
+          recipe: mode === "enhance" ? selectedRecipe : undefined,
+          passedRecipes: mode === "suggest" ? passedRecipes : undefined,
+        }),
+      });
 
-    const data = await res.json();
-    setResponseText(data.text ?? "");
-    if (data.recipe) setSuggestedRecipe(data.recipe);
+      if (!res.ok) throw new Error("AI request failed. Please try again.");
+
+      const data = await res.json();
+      setResponseText(data.text ?? "");
+      if (data.recipe) setSuggestedRecipe(data.recipe);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
     setLoading(false);
   }
 
@@ -88,9 +103,10 @@ function AIAssistantContent() {
       <h1 className="text-2xl font-bold mb-6">AI Assistant</h1>
 
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
-        <div className="flex gap-2 mb-4">
+        <div className="flex gap-2 mb-4" role="group" aria-label="AI mode">
           <button
-            onClick={() => { setMode("suggest"); setResponseText(""); setSuggestedRecipe(null); }}
+            onClick={() => { setMode("suggest"); setResponseText(""); setSuggestedRecipe(null); setError(""); }}
+            aria-pressed={mode === "suggest"}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               mode === "suggest" ? "bg-rose-700 text-white" : "border border-stone-300 hover:bg-stone-50"
             }`}
@@ -98,7 +114,8 @@ function AIAssistantContent() {
             Suggest New Recipe
           </button>
           <button
-            onClick={() => { setMode("enhance"); setResponseText(""); setSuggestedRecipe(null); }}
+            onClick={() => { setMode("enhance"); setResponseText(""); setSuggestedRecipe(null); setError(""); }}
+            aria-pressed={mode === "enhance"}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               mode === "enhance" ? "bg-rose-700 text-white" : "border border-stone-300 hover:bg-stone-50"
             }`}
@@ -110,8 +127,9 @@ function AIAssistantContent() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "enhance" && (
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">Select Recipe</label>
+              <label htmlFor="ai-recipe-select" className="block text-sm font-medium text-stone-700 mb-1">Select Recipe</label>
               <select
+                id="ai-recipe-select"
                 value={selectedRecipeId}
                 onChange={(e) => setSelectedRecipeId(e.target.value)}
                 required
@@ -126,12 +144,21 @@ function AIAssistantContent() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
+            <label htmlFor="ai-message" className="block text-sm font-medium text-stone-700 mb-1">
               {mode === "suggest" ? "What kind of recipe are you looking for?" : "What would you like help with?"}
             </label>
             <textarea
+              id="ai-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  if (!loading && !(mode === "enhance" && !selectedRecipeId)) {
+                    runAI();
+                  }
+                }
+              }}
               rows={3}
               placeholder={
                 mode === "suggest"
@@ -167,6 +194,12 @@ function AIAssistantContent() {
       {loading && (
         <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 text-stone-400 text-sm">
           Thinking...
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+          <p className="text-red-700 text-sm">{error}</p>
         </div>
       )}
 

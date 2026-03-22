@@ -35,6 +35,7 @@ export default function RecipeDetailPage() {
   const router = useRouter();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // Cook log form
   const [showLogForm, setShowLogForm] = useState(false);
@@ -45,11 +46,23 @@ export default function RecipeDetailPage() {
   const [commentText, setCommentText] = useState("");
   const [savingComment, setSavingComment] = useState(false);
 
+  // Delete confirmation
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmDeleteType, setConfirmDeleteType] = useState<"log" | "comment" | "recipe" | null>(null);
+
   function loadRecipe() {
+    setError("");
     fetch(`/api/recipes/${id}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed to load recipe");
+        return r.json();
+      })
       .then((data) => {
         setRecipe(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
         setLoading(false);
       });
   }
@@ -57,7 +70,6 @@ export default function RecipeDetailPage() {
   useEffect(() => { loadRecipe(); }, [id]);
 
   async function handleDelete() {
-    if (!confirm("Delete this recipe?")) return;
     await fetch(`/api/recipes/${id}`, { method: "DELETE" });
     router.push("/");
   }
@@ -80,6 +92,8 @@ export default function RecipeDetailPage() {
 
   async function handleDeleteLog(logId: string) {
     await fetch(`/api/cook-logs/${logId}`, { method: "DELETE" });
+    setConfirmDeleteId(null);
+    setConfirmDeleteType(null);
     loadRecipe();
   }
 
@@ -99,10 +113,18 @@ export default function RecipeDetailPage() {
 
   async function handleDeleteComment(commentId: string) {
     await fetch(`/api/comments/${commentId}`, { method: "DELETE" });
+    setConfirmDeleteId(null);
+    setConfirmDeleteType(null);
     loadRecipe();
   }
 
   if (loading) return <p className="text-stone-500 text-center py-16">Preheating the oven...</p>;
+  if (error) return (
+    <div className="text-center py-16">
+      <p className="text-red-600 mb-2">{error}</p>
+      <button onClick={loadRecipe} className="text-sm text-rose-700 hover:underline">Try again</button>
+    </div>
+  );
   if (!recipe) return <p className="text-stone-500 text-center py-16">Hmm, that recipe seems to have vanished. Maybe it got eaten?</p>;
 
   return (
@@ -122,12 +144,30 @@ export default function RecipeDetailPage() {
         >
           Edit
         </Link>
-        <button
-          onClick={handleDelete}
-          className="text-sm px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors"
-        >
-          Delete
-        </button>
+        {confirmDeleteType === "recipe" ? (
+          <span className="flex items-center gap-2 text-sm">
+            <span className="text-red-600">Delete this recipe?</span>
+            <button
+              onClick={handleDelete}
+              className="px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
+            >
+              Yes, delete
+            </button>
+            <button
+              onClick={() => setConfirmDeleteType(null)}
+              className="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-50 transition-colors"
+            >
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <button
+            onClick={() => setConfirmDeleteType("recipe")}
+            className="text-sm px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors"
+          >
+            Delete
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
@@ -152,11 +192,11 @@ export default function RecipeDetailPage() {
         <div className="grid md:grid-cols-2 gap-6">
           <div>
             <h2 className="font-semibold text-stone-700 mb-2 text-sm uppercase tracking-wide">Ingredients</h2>
-            <pre className="text-sm text-stone-600 whitespace-pre-wrap font-sans leading-relaxed">{recipe.ingredients}</pre>
+            <div className="text-sm text-stone-600 whitespace-pre-wrap leading-relaxed">{recipe.ingredients}</div>
           </div>
           <div>
             <h2 className="font-semibold text-stone-700 mb-2 text-sm uppercase tracking-wide">Instructions</h2>
-            <pre className="text-sm text-stone-600 whitespace-pre-wrap font-sans leading-relaxed">{recipe.instructions}</pre>
+            <div className="text-sm text-stone-600 whitespace-pre-wrap leading-relaxed">{recipe.instructions}</div>
           </div>
         </div>
       </div>
@@ -175,19 +215,22 @@ export default function RecipeDetailPage() {
 
         {showLogForm && (
           <form onSubmit={handleLogSubmit} className="mb-4 p-4 bg-rose-50 rounded-lg space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Date</label>
+                <label htmlFor="log-date" className="block text-xs font-medium text-stone-600 mb-1">Date *</label>
                 <input
+                  id="log-date"
                   type="date"
                   value={logForm.cookedAt}
                   onChange={(e) => setLogForm({ ...logForm, cookedAt: e.target.value })}
+                  required
                   className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Rating</label>
+                <label htmlFor="log-rating" className="block text-xs font-medium text-stone-600 mb-1">Rating</label>
                 <select
+                  id="log-rating"
                   value={logForm.rating}
                   onChange={(e) => setLogForm({ ...logForm, rating: e.target.value })}
                   className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
@@ -202,8 +245,9 @@ export default function RecipeDetailPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Notes</label>
+              <label htmlFor="log-notes" className="block text-xs font-medium text-stone-600 mb-1">Notes</label>
               <textarea
+                id="log-notes"
                 value={logForm.notes}
                 onChange={(e) => setLogForm({ ...logForm, notes: e.target.value })}
                 rows={2}
@@ -239,16 +283,33 @@ export default function RecipeDetailPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{new Date(log.cookedAt).toLocaleDateString()}</span>
-                    {log.rating && <span className="text-rose-500 text-sm">{"★".repeat(log.rating)}</span>}
+                    {log.rating && <span className="text-rose-500 text-sm" aria-label={`Rating: ${log.rating} out of 5`}>{"★".repeat(log.rating)}</span>}
                   </div>
                   {log.notes && <p className="text-sm text-stone-500 mt-0.5">{log.notes}</p>}
                 </div>
-                <button
-                  onClick={() => handleDeleteLog(log.id)}
-                  className="text-xs text-red-400 hover:text-red-600 ml-4"
-                >
-                  Remove
-                </button>
+                {confirmDeleteId === log.id && confirmDeleteType === "log" ? (
+                  <span className="flex items-center gap-2 ml-4 shrink-0">
+                    <button
+                      onClick={() => handleDeleteLog(log.id)}
+                      className="text-xs text-white bg-red-600 px-2 py-1 rounded hover:bg-red-700"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      onClick={() => { setConfirmDeleteId(null); setConfirmDeleteType(null); }}
+                      className="text-xs text-stone-500 hover:text-stone-700"
+                    >
+                      Cancel
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => { setConfirmDeleteId(log.id); setConfirmDeleteType("log"); }}
+                    className="text-xs text-red-400 hover:text-red-600 ml-4"
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -260,7 +321,9 @@ export default function RecipeDetailPage() {
         <h2 className="font-semibold text-stone-800 mb-4">Comments ({recipe.comments.length})</h2>
 
         <form onSubmit={handleCommentSubmit} className="mb-4 flex gap-2">
+          <label htmlFor="comment-input" className="sr-only">Add a comment</label>
           <input
+            id="comment-input"
             type="text"
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
@@ -286,12 +349,29 @@ export default function RecipeDetailPage() {
                   <p className="text-sm text-stone-700">{comment.content}</p>
                   <p className="text-xs text-stone-400 mt-0.5">{new Date(comment.createdAt).toLocaleString()}</p>
                 </div>
-                <button
-                  onClick={() => handleDeleteComment(comment.id)}
-                  className="text-xs text-red-400 hover:text-red-600 ml-4"
-                >
-                  Delete
-                </button>
+                {confirmDeleteId === comment.id && confirmDeleteType === "comment" ? (
+                  <span className="flex items-center gap-2 ml-4 shrink-0">
+                    <button
+                      onClick={() => handleDeleteComment(comment.id)}
+                      className="text-xs text-white bg-red-600 px-2 py-1 rounded hover:bg-red-700"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      onClick={() => { setConfirmDeleteId(null); setConfirmDeleteType(null); }}
+                      className="text-xs text-stone-500 hover:text-stone-700"
+                    >
+                      Cancel
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => { setConfirmDeleteId(comment.id); setConfirmDeleteType("comment"); }}
+                    className="text-xs text-red-400 hover:text-red-600 ml-4"
+                  >
+                    Delete
+                  </button>
+                )}
               </div>
             ))}
           </div>
