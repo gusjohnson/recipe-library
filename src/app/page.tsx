@@ -27,6 +27,7 @@ export default function HomePage() {
   const router = useRouter();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<"recent" | "alpha" | "most-made" | "last-cooked" | "highest-rated">("recent");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [greeting, setGreeting] = useState("");
@@ -65,6 +66,28 @@ export default function HomePage() {
     );
   });
 
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sort) {
+      case "alpha":
+        return a.title.localeCompare(b.title);
+      case "most-made":
+        return b._count.cookLogs - a._count.cookLogs;
+      case "last-cooked": {
+        const aDate = a.cookLogs[0]?.cookedAt ?? "";
+        const bDate = b.cookLogs[0]?.cookedAt ?? "";
+        return bDate.localeCompare(aDate);
+      }
+      case "highest-rated": {
+        const aRating = a.cookLogs[0]?.rating ?? 0;
+        const bRating = b.cookLogs[0]?.rating ?? 0;
+        return bRating - aRating;
+      }
+      case "recent":
+      default:
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+  });
+
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
@@ -91,15 +114,30 @@ export default function HomePage() {
       </div>
       <p className="text-stone-400 text-sm mb-6">{greeting}</p>
 
-      <label htmlFor="recipe-search" className="sr-only">Search recipes</label>
-      <input
-        id="recipe-search"
-        type="text"
-        placeholder="Search for something tasty..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="w-full mb-6 px-4 py-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-400"
-      />
+      <div className="flex gap-2 mb-6">
+        <label htmlFor="recipe-search" className="sr-only">Search recipes</label>
+        <input
+          id="recipe-search"
+          type="text"
+          placeholder="Search for something tasty..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="flex-1 px-4 py-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-400"
+        />
+        <label htmlFor="recipe-sort" className="sr-only">Sort recipes</label>
+        <select
+          id="recipe-sort"
+          value={sort}
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+          className="px-3 py-2 border border-stone-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+        >
+          <option value="recent">Recently Added</option>
+          <option value="alpha">A-Z</option>
+          <option value="most-made">Most Made</option>
+          <option value="last-cooked">Last Cooked</option>
+          <option value="highest-rated">Highest Rated</option>
+        </select>
+      </div>
 
       {error ? (
         <div className="text-center py-16">
@@ -113,12 +151,12 @@ export default function HomePage() {
         </div>
       ) : loading ? (
         <p className="text-stone-500 text-center py-16">Rummaging through the pantry...</p>
-      ) : filtered.length === 0 && search ? (
+      ) : sorted.length === 0 && search ? (
         <div className="text-center py-16 text-stone-400">
           <p className="text-lg mb-1">Nothing matching &ldquo;{search}&rdquo;</p>
           <p className="text-sm">Try a different search, or maybe it&apos;s time for a new recipe?</p>
         </div>
-      ) : filtered.length === 0 ? (
+      ) : sorted.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-4xl mb-4">🍳</p>
           <p className="text-lg text-stone-600 font-medium mb-2">Your kitchen is empty!</p>
@@ -140,7 +178,7 @@ export default function HomePage() {
         </div>
       ) : (
         <div className="grid gap-4">
-          {filtered.map((recipe) => (
+          {sorted.map((recipe) => (
             <Link
               key={recipe.id}
               href={`/recipes/${recipe.id}`}

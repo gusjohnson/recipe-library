@@ -8,16 +8,20 @@ const PRIMARY_MODEL = "gemini-2.5-pro";
 const FALLBACK_MODEL = "gemini-2.5-flash";
 
 async function generateWithFallback(config: Parameters<typeof client.models.generateContent>[0]) {
-  try {
-    return await client.models.generateContent({ ...config, model: PRIMARY_MODEL });
-  } catch (err: unknown) {
-    const status = (err as { status?: number }).status ?? (err as { code?: number }).code;
-    if (status === 429) {
-      console.warn("Gemini Pro rate limited, falling back to Flash");
-      return await client.models.generateContent({ ...config, model: FALLBACK_MODEL });
+  for (const model of [PRIMARY_MODEL, FALLBACK_MODEL]) {
+    try {
+      console.log(`[AI] Using model: ${model}`);
+      const result = await client.models.generateContent({ ...config, model });
+      console.log(`[AI] Success with ${model}`);
+      return result;
+    } catch (err: unknown) {
+      const status = (err as { status?: number }).status ?? (err as { code?: number }).code;
+      console.warn(`[AI] ${model} failed with status ${status}`);
+      if (status === 429 && model === PRIMARY_MODEL) continue;
+      throw err;
     }
-    throw err;
   }
+  throw new Error("All models failed");
 }
 
 function normalizeRecipeText(text: string, type: "ingredients" | "instructions"): string {
@@ -51,6 +55,7 @@ function normalizeRecipeText(text: string, type: "ingredients" | "instructions")
 }
 
 export async function POST(req: NextRequest) {
+  try {
   const body = await req.json();
   const { mode, message, recipe, passedRecipes } = body;
 
@@ -116,5 +121,19 @@ Ingredients and instructions should be plain text suitable for storage (ingredie
     parsed.ingredients = normalizeRecipeText(parsed.ingredients, "ingredients");
     parsed.instructions = normalizeRecipeText(parsed.instructions, "instructions");
     return NextResponse.json({ text: parsed.markdown, recipe: parsed });
+  }
+  } catch (err: unknown) {
+    const status = (err as { status?: number }).status;
+    if (status === 429) {
+      return NextResponse.json(
+        { error: "AI rate limit reached. Please wait a minute and try again." },
+        { status: 429 }
+      );
+    }
+    console.error("[AI] Unexpected error:", err);
+    return NextResponse.json(
+      { error: "Something went wrong with the AI request." },
+      { status: 500 }
+    );
   }
 }

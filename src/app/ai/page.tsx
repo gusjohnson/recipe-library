@@ -66,9 +66,8 @@ function AIAssistantContent() {
         }),
       });
 
-      if (!res.ok) throw new Error("AI request failed. Please try again.");
-
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "AI request failed. Please try again.");
       setResponseText(data.text ?? "");
       if (data.recipe) setSuggestedRecipe(data.recipe);
     } catch (err) {
