@@ -125,7 +125,7 @@ export default function TagPage() {
                     </div>
                   )}
                   {recipe.cookLogs[0]?.rating && (
-                    <div aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
+                    <div className="text-amber-400" aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
                       {"★".repeat(recipe.cookLogs[0].rating)}
                     </div>
                   )}

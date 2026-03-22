@@ -42,7 +42,7 @@ export default function RootLayout({
                 </nav>
               </div>
             </header>
-            <main id="main-content" className="flex-1 max-w-4xl w-full mx-auto px-4 py-8">{children}</main>
+            <main id="main-content" className="flex-1 max-w-4xl w-full mx-auto px-6 py-10">{children}</main>
           </div>
         </div>
       </body>

@@ -205,7 +205,7 @@ function AIAssistantContent() {
       {responseText && (
         <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-stone-700 text-sm uppercase tracking-wide">Response</h2>
+            <h2 className="font-semibold text-stone-700 text-sm uppercase tracking-wide">{mode === "suggest" ? "Suggested Recipe" : "Enhancement Ideas"}</h2>
             <div className="flex gap-2">
               <button
                 onClick={() => runAI()}

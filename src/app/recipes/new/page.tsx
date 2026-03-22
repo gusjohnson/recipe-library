@@ -64,7 +64,7 @@ function NewRecipeForm() {
 
   return (
     <div className="max-w-2xl">
-      <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm inline-block mb-2">← Back</Link>
+      <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm inline-block mb-2">← All Recipes</Link>
       <h1 className="text-2xl font-bold mb-6">New Recipe</h1>
       <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 space-y-4">
         {error && (
@@ -103,7 +103,7 @@ function NewRecipeForm() {
             required
             rows={6}
             placeholder="The good stuff, one per line"
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400 font-mono text-sm"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400 text-sm"
           />
         </div>
         <div>
@@ -116,7 +116,7 @@ function NewRecipeForm() {
             required
             rows={8}
             placeholder="Walk us through the magic..."
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400 font-mono text-sm"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400 text-sm"
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

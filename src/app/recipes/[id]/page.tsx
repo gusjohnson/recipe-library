@@ -46,6 +46,10 @@ export default function RecipeDetailPage() {
   const [commentText, setCommentText] = useState("");
   const [savingComment, setSavingComment] = useState(false);
 
+  // Meal plan
+  const [isPlanned, setIsPlanned] = useState(false);
+  const [togglingPlan, setTogglingPlan] = useState(false);
+
   // Delete confirmation
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmDeleteType, setConfirmDeleteType] = useState<"log" | "comment" | "recipe" | null>(null);
@@ -67,7 +71,28 @@ export default function RecipeDetailPage() {
       });
   }
 
-  useEffect(() => { loadRecipe(); }, [id]);
+  function loadMealPlan() {
+    fetch("/api/meal-plan")
+      .then((r) => r.json())
+      .then((data) => {
+        setIsPlanned((data.plans ?? []).some((p: { recipeId: string }) => p.recipeId === id));
+      });
+  }
+
+  async function toggleMealPlan() {
+    setTogglingPlan(true);
+    const res = await fetch("/api/meal-plan", {
+      method: isPlanned ? "DELETE" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipeId: id }),
+    });
+    if (res.ok || isPlanned) {
+      loadMealPlan();
+    }
+    setTogglingPlan(false);
+  }
+
+  useEffect(() => { loadRecipe(); loadMealPlan(); }, [id]);
 
   async function handleDelete() {
     await fetch(`/api/recipes/${id}`, { method: "DELETE" });
@@ -131,7 +156,18 @@ export default function RecipeDetailPage() {
     <div className="max-w-2xl">
       <Link href="/" className="text-stone-400 hover:text-stone-600 text-sm inline-block mb-2">← All Recipes</Link>
       <h1 className="text-2xl font-bold text-stone-800 mb-3">{recipe.title}</h1>
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
+        <button
+          onClick={toggleMealPlan}
+          disabled={togglingPlan}
+          className={`text-sm px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
+            isPlanned
+              ? "border-green-700 bg-green-700 text-white hover:bg-green-800"
+              : "border-green-300 text-green-700 hover:bg-green-50"
+          }`}
+        >
+          {isPlanned ? "Planned This Week" : "Add to This Week"}
+        </button>
         <Link
           href={`/ai?recipeId=${id}`}
           className="text-sm px-3 py-1.5 rounded-lg border border-green-300 text-green-700 hover:bg-green-50 transition-colors"

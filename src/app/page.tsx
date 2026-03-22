@@ -35,6 +35,7 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"recent" | "alpha" | "most-made" | "last-cooked" | "highest-rated">("recent");
   const [mealPlan, setMealPlan] = useState<MealPlanEntry[]>([]);
+  const [mealPlanOpen, setMealPlanOpen] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [greeting, setGreeting] = useState("");
@@ -144,29 +145,39 @@ export default function HomePage() {
       <p className="text-stone-400 text-sm mb-6">{greeting}</p>
 
       {recipes.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-5 mb-6">
-          <div className="flex items-center justify-between mb-3">
+        <div className="bg-white rounded-xl shadow-sm border border-stone-200 mb-6">
+          <button
+            onClick={() => setMealPlanOpen(!mealPlanOpen)}
+            className="w-full flex items-center justify-between p-5"
+          >
             <h2 className="font-semibold text-stone-800">This Week&apos;s Meals</h2>
-            <span className="text-xs text-stone-400">{mealPlan.length}/3 selected</span>
-          </div>
-          {mealPlan.length === 0 ? (
-            <p className="text-stone-400 text-sm">No meals planned yet. Hit the + button on a recipe to add it.</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {mealPlan.map((entry) => (
-                <div key={entry.id} className="flex items-center justify-between bg-green-50 rounded-lg px-4 py-2.5">
-                  <Link href={`/recipes/${entry.recipe.id}`} className="text-sm font-medium text-stone-800 hover:text-green-700 transition-colors">
-                    {entry.recipe.title}
-                  </Link>
-                  <button
-                    onClick={() => toggleMealPlan(entry.recipeId)}
-                    className="text-xs text-stone-400 hover:text-red-500 transition-colors"
-                    aria-label={`Remove ${entry.recipe.title} from this week`}
-                  >
-                    Remove
-                  </button>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-stone-400">{mealPlan.length}/3 selected</span>
+              <span className={`text-stone-400 text-sm transition-transform ${mealPlanOpen ? "rotate-180" : ""}`}>&#9660;</span>
+            </div>
+          </button>
+          {mealPlanOpen && (
+            <div className="px-5 pb-5">
+              {mealPlan.length === 0 ? (
+                <p className="text-stone-400 text-sm">No meals planned yet. Hit the + button on a recipe to add it.</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {mealPlan.map((entry) => (
+                    <div key={entry.id} className="flex items-center justify-between bg-green-50 rounded-lg px-4 py-2.5">
+                      <Link href={`/recipes/${entry.recipe.id}`} className="text-sm font-medium text-stone-800 hover:text-green-700 transition-colors">
+                        {entry.recipe.title}
+                      </Link>
+                      <button
+                        onClick={() => toggleMealPlan(entry.recipeId)}
+                        className="text-xs text-stone-400 hover:text-red-500 transition-colors"
+                        aria-label={`Remove ${entry.recipe.title} from this week`}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>
@@ -284,7 +295,7 @@ export default function HomePage() {
                       </div>
                     )}
                     {recipe.cookLogs[0]?.rating && (
-                      <div aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
+                      <div className="text-amber-400" aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
                         {"★".repeat(recipe.cookLogs[0].rating)}
                       </div>
                     )}
