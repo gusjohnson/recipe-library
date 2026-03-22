@@ -80,7 +80,7 @@ function NewRecipeForm() {
             value={form.title}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
           />
         </div>
         <div>
@@ -90,7 +90,7 @@ function NewRecipeForm() {
             name="description"
             value={form.description}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
           />
         </div>
         <div>
@@ -103,7 +103,7 @@ function NewRecipeForm() {
             required
             rows={6}
             placeholder="The good stuff, one per line"
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 font-mono text-sm"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400 font-mono text-sm"
           />
         </div>
         <div>
@@ -116,7 +116,7 @@ function NewRecipeForm() {
             required
             rows={8}
             placeholder="Walk us through the magic..."
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 font-mono text-sm"
+            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400 font-mono text-sm"
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -128,7 +128,7 @@ function NewRecipeForm() {
               value={form.tags}
               onChange={handleChange}
               placeholder="e.g. pasta, italian, quick"
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
             />
           </div>
           <div>
@@ -139,7 +139,7 @@ function NewRecipeForm() {
               value={form.source}
               onChange={handleChange}
               placeholder="URL or book name"
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
             />
           </div>
         </div>
@@ -147,7 +147,7 @@ function NewRecipeForm() {
           <button
             type="submit"
             disabled={saving}
-            className="bg-rose-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
+            className="bg-green-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-green-800 transition-colors disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Recipe"}
           </button>

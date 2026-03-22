@@ -51,7 +51,7 @@ export default function TagPage() {
       </Link>
       <h1 className="text-2xl font-bold text-stone-800 mb-6">
         Recipes tagged{" "}
-        <span className="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xl">
+        <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xl">
           {decodedTag}
         </span>
       </h1>
@@ -59,7 +59,7 @@ export default function TagPage() {
       {error ? (
         <div className="text-center py-16">
           <p className="text-red-600 mb-2">{error}</p>
-          <button onClick={loadRecipes} className="text-sm text-rose-700 hover:underline">Try again</button>
+          <button onClick={loadRecipes} className="text-sm text-green-700 hover:underline">Try again</button>
         </div>
       ) : loading ? (
         <p className="text-stone-500">Loading...</p>
@@ -104,8 +104,8 @@ export default function TagPage() {
                           }}
                           className={`text-xs px-2 py-0.5 rounded-full cursor-pointer ${
                             t.trim().toLowerCase() === decodedTag.toLowerCase()
-                              ? "bg-rose-200 text-rose-900 font-medium"
-                              : "bg-rose-100 text-rose-800 hover:bg-rose-200 transition-colors"
+                              ? "bg-green-200 text-green-900 font-medium"
+                              : "bg-green-100 text-green-800 hover:bg-green-200 transition-colors"
                           }`}
                         >
                           {t.trim()}

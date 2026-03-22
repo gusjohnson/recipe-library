@@ -108,7 +108,7 @@ function AIAssistantContent() {
             onClick={() => { setMode("suggest"); setResponseText(""); setSuggestedRecipe(null); setError(""); }}
             aria-pressed={mode === "suggest"}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              mode === "suggest" ? "bg-rose-700 text-white" : "border border-stone-300 hover:bg-stone-50"
+              mode === "suggest" ? "bg-green-700 text-white" : "border border-stone-300 hover:bg-stone-50"
             }`}
           >
             Suggest New Recipe
@@ -117,7 +117,7 @@ function AIAssistantContent() {
             onClick={() => { setMode("enhance"); setResponseText(""); setSuggestedRecipe(null); setError(""); }}
             aria-pressed={mode === "enhance"}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              mode === "enhance" ? "bg-rose-700 text-white" : "border border-stone-300 hover:bg-stone-50"
+              mode === "enhance" ? "bg-green-700 text-white" : "border border-stone-300 hover:bg-stone-50"
             }`}
           >
             Enhance Existing Recipe
@@ -133,7 +133,7 @@ function AIAssistantContent() {
                 value={selectedRecipeId}
                 onChange={(e) => setSelectedRecipeId(e.target.value)}
                 required
-                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
               >
                 <option value="">Choose a recipe...</option>
                 {recipes.map((r) => (
@@ -165,7 +165,7 @@ function AIAssistantContent() {
                   ? "e.g. A quick weeknight pasta dish, something spicy, a vegetarian dinner..."
                   : "e.g. Make it healthier, suggest wine pairings, adapt for a vegetarian..."
               }
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
             />
           </div>
 
@@ -173,7 +173,7 @@ function AIAssistantContent() {
             <button
               type="submit"
               disabled={loading || (mode === "enhance" && !selectedRecipeId)}
-              className="bg-rose-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
+              className="bg-green-700 text-white px-6 py-2 rounded-lg font-medium hover:bg-green-800 transition-colors disabled:opacity-50"
             >
               {loading ? "Thinking..." : "Ask AI"}
             </button>
@@ -219,7 +219,7 @@ function AIAssistantContent() {
                 <button
                   onClick={handleSaveRecipe}
                   disabled={saving}
-                  className="bg-rose-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-rose-800 transition-colors disabled:opacity-50"
+                  className="bg-green-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-green-800 transition-colors disabled:opacity-50"
                 >
                   {saving ? "Saving..." : "Save Recipe"}
                 </button>

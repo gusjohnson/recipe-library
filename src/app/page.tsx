@@ -69,12 +69,25 @@ export default function HomePage() {
     <div>
       <div className="flex items-center justify-between mb-2">
         <h1 className="text-2xl font-bold text-stone-800">My Recipes</h1>
-        <Link
-          href="/recipes/new"
-          className="bg-rose-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-rose-800 transition-colors"
-        >
-          + New Recipe
-        </Link>
+        <div className="flex gap-2">
+          {recipes.length > 0 && (
+            <button
+              onClick={() => {
+                const random = recipes[Math.floor(Math.random() * recipes.length)];
+                router.push(`/recipes/${random.id}`);
+              }}
+              className="px-4 py-2 rounded-lg text-sm font-medium border border-stone-300 hover:bg-stone-50 transition-colors"
+            >
+              Pick Random
+            </button>
+          )}
+          <Link
+            href="/recipes/new"
+            className="bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-800 transition-colors"
+          >
+            + New Recipe
+          </Link>
+        </div>
       </div>
       <p className="text-stone-400 text-sm mb-6">{greeting}</p>
 
@@ -85,7 +98,7 @@ export default function HomePage() {
         placeholder="Search for something tasty..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full mb-6 px-4 py-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
+        className="w-full mb-6 px-4 py-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-400"
       />
 
       {error ? (
@@ -93,7 +106,7 @@ export default function HomePage() {
           <p className="text-red-600 mb-2">{error}</p>
           <button
             onClick={loadRecipes}
-            className="text-sm text-rose-700 hover:underline"
+            className="text-sm text-green-700 hover:underline"
           >
             Try again
           </button>
@@ -113,7 +126,7 @@ export default function HomePage() {
           <div className="flex items-center justify-center gap-3">
             <Link
               href="/ai"
-              className="bg-rose-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-rose-800 transition-colors"
+              className="bg-green-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-green-800 transition-colors"
             >
               Ask the AI Assistant
             </Link>
@@ -158,7 +171,7 @@ export default function HomePage() {
                               router.push(`/tags/${encodeURIComponent(tag.trim())}`);
                             }
                           }}
-                          className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full hover:bg-rose-200 transition-colors cursor-pointer"
+                          className="bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full hover:bg-green-200 transition-colors cursor-pointer"
                         >
                           {tag.trim()}
                         </span>

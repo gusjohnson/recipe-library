@@ -122,7 +122,7 @@ export default function RecipeDetailPage() {
   if (error) return (
     <div className="text-center py-16">
       <p className="text-red-600 mb-2">{error}</p>
-      <button onClick={loadRecipe} className="text-sm text-rose-700 hover:underline">Try again</button>
+      <button onClick={loadRecipe} className="text-sm text-green-700 hover:underline">Try again</button>
     </div>
   );
   if (!recipe) return <p className="text-stone-500 text-center py-16">Hmm, that recipe seems to have vanished. Maybe it got eaten?</p>;
@@ -134,7 +134,7 @@ export default function RecipeDetailPage() {
       <div className="flex gap-2 mb-6">
         <Link
           href={`/ai?recipeId=${id}`}
-          className="text-sm px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 transition-colors"
+          className="text-sm px-3 py-1.5 rounded-lg border border-green-300 text-green-700 hover:bg-green-50 transition-colors"
         >
           Enhance with AI
         </Link>
@@ -178,7 +178,7 @@ export default function RecipeDetailPage() {
               <Link
                 key={tag}
                 href={`/tags/${encodeURIComponent(tag.trim())}`}
-                className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full hover:bg-rose-200 transition-colors"
+                className="bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full hover:bg-green-200 transition-colors"
               >
                 {tag.trim()}
               </Link>
@@ -207,14 +207,14 @@ export default function RecipeDetailPage() {
           <h2 className="font-semibold text-stone-800">Cook Log ({recipe.cookLogs.length})</h2>
           <button
             onClick={() => setShowLogForm(!showLogForm)}
-            className="text-sm bg-rose-700 text-white px-3 py-1.5 rounded-lg hover:bg-rose-800 transition-colors"
+            className="text-sm bg-green-700 text-white px-3 py-1.5 rounded-lg hover:bg-green-800 transition-colors"
           >
             + Log a Cook
           </button>
         </div>
 
         {showLogForm && (
-          <form onSubmit={handleLogSubmit} className="mb-4 p-4 bg-rose-50 rounded-lg space-y-3">
+          <form onSubmit={handleLogSubmit} className="mb-4 p-4 bg-green-50 rounded-lg space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="log-date" className="block text-xs font-medium text-stone-600 mb-1">Date *</label>
@@ -224,7 +224,7 @@ export default function RecipeDetailPage() {
                   value={logForm.cookedAt}
                   onChange={(e) => setLogForm({ ...logForm, cookedAt: e.target.value })}
                   required
-                  className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                  className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
                 />
               </div>
               <div>
@@ -233,7 +233,7 @@ export default function RecipeDetailPage() {
                   id="log-rating"
                   value={logForm.rating}
                   onChange={(e) => setLogForm({ ...logForm, rating: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                  className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
                 >
                   <option value="">No rating</option>
                   <option value="1">★ (1)</option>
@@ -252,14 +252,14 @@ export default function RecipeDetailPage() {
                 onChange={(e) => setLogForm({ ...logForm, notes: e.target.value })}
                 rows={2}
                 placeholder="Nailed it? Burned it? Tell the tale..."
-                className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
               />
             </div>
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={savingLog}
-                className="bg-rose-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-rose-800 disabled:opacity-50"
+                className="bg-green-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-green-800 disabled:opacity-50"
               >
                 {savingLog ? "Saving..." : "Save"}
               </button>
@@ -283,7 +283,7 @@ export default function RecipeDetailPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{new Date(log.cookedAt).toLocaleDateString()}</span>
-                    {log.rating && <span className="text-rose-500 text-sm" aria-label={`Rating: ${log.rating} out of 5`}>{"★".repeat(log.rating)}</span>}
+                    {log.rating && <span className="text-amber-500 text-sm" aria-label={`Rating: ${log.rating} out of 5`}>{"★".repeat(log.rating)}</span>}
                   </div>
                   {log.notes && <p className="text-sm text-stone-500 mt-0.5">{log.notes}</p>}
                 </div>
@@ -328,12 +328,12 @@ export default function RecipeDetailPage() {
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Jot down a thought..."
-            className="flex-1 px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+            className="flex-1 px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
           />
           <button
             type="submit"
             disabled={savingComment || !commentText.trim()}
-            className="bg-rose-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-rose-800 disabled:opacity-50"
+            className="bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-800 disabled:opacity-50"
           >
             Post
           </button>
