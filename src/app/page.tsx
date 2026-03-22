@@ -23,11 +23,18 @@ interface Recipe {
   cookLogs: { cookedAt: string; rating: number | null }[];
 }
 
+interface MealPlanEntry {
+  id: string;
+  recipeId: string;
+  recipe: { id: string; title: string };
+}
+
 export default function HomePage() {
   const router = useRouter();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"recent" | "alpha" | "most-made" | "last-cooked" | "highest-rated">("recent");
+  const [mealPlan, setMealPlan] = useState<MealPlanEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [greeting, setGreeting] = useState("");
@@ -53,8 +60,30 @@ export default function HomePage() {
       });
   }
 
+  function loadMealPlan() {
+    fetch("/api/meal-plan")
+      .then((r) => r.json())
+      .then((data) => setMealPlan(data.plans ?? []));
+  }
+
+  async function toggleMealPlan(recipeId: string) {
+    const isPlanned = mealPlan.some((p) => p.recipeId === recipeId);
+    const res = await fetch("/api/meal-plan", {
+      method: isPlanned ? "DELETE" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipeId }),
+    });
+    if (!res.ok && !isPlanned) {
+      const data = await res.json();
+      alert(data.error || "Failed to update meal plan");
+      return;
+    }
+    loadMealPlan();
+  }
+
   useEffect(() => {
     loadRecipes();
+    loadMealPlan();
   }, []);
 
   const filtered = recipes.filter((r) => {
@@ -113,6 +142,35 @@ export default function HomePage() {
         </div>
       </div>
       <p className="text-stone-400 text-sm mb-6">{greeting}</p>
+
+      {recipes.length > 0 && (
+        <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-5 mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold text-stone-800">This Week&apos;s Meals</h2>
+            <span className="text-xs text-stone-400">{mealPlan.length}/3 selected</span>
+          </div>
+          {mealPlan.length === 0 ? (
+            <p className="text-stone-400 text-sm">No meals planned yet. Hit the + button on a recipe to add it.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {mealPlan.map((entry) => (
+                <div key={entry.id} className="flex items-center justify-between bg-green-50 rounded-lg px-4 py-2.5">
+                  <Link href={`/recipes/${entry.recipe.id}`} className="text-sm font-medium text-stone-800 hover:text-green-700 transition-colors">
+                    {entry.recipe.title}
+                  </Link>
+                  <button
+                    onClick={() => toggleMealPlan(entry.recipeId)}
+                    className="text-xs text-stone-400 hover:text-red-500 transition-colors"
+                    aria-label={`Remove ${entry.recipe.title} from this week`}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="flex gap-2 mb-6">
         <label htmlFor="recipe-search" className="sr-only">Search recipes</label>
@@ -217,18 +275,36 @@ export default function HomePage() {
                     </div>
                   )}
                 </div>
-                <div className="text-right text-xs text-stone-400 ml-4 shrink-0">
-                  <div>Made {recipe._count.cookLogs}x</div>
-                  {recipe.cookLogs[0] && (
-                    <div>
-                      Last: {new Date(recipe.cookLogs[0].cookedAt).toLocaleDateString()}
-                    </div>
-                  )}
-                  {recipe.cookLogs[0]?.rating && (
-                    <div aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
-                      {"★".repeat(recipe.cookLogs[0].rating)}
-                    </div>
-                  )}
+                <div className="flex items-start gap-3 ml-4 shrink-0">
+                  <div className="text-right text-xs text-stone-400">
+                    <div>Made {recipe._count.cookLogs}x</div>
+                    {recipe.cookLogs[0] && (
+                      <div>
+                        Last: {new Date(recipe.cookLogs[0].cookedAt).toLocaleDateString()}
+                      </div>
+                    )}
+                    {recipe.cookLogs[0]?.rating && (
+                      <div aria-label={`Rating: ${recipe.cookLogs[0].rating} out of 5`}>
+                        {"★".repeat(recipe.cookLogs[0].rating)}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleMealPlan(recipe.id);
+                    }}
+                    aria-label={mealPlan.some((p) => p.recipeId === recipe.id) ? `Remove ${recipe.title} from this week` : `Add ${recipe.title} to this week`}
+                    title={mealPlan.some((p) => p.recipeId === recipe.id) ? "Remove from this week" : "Add to this week"}
+                    className={`text-sm font-bold w-7 h-7 flex items-center justify-center rounded-full border-2 transition-colors ${
+                      mealPlan.some((p) => p.recipeId === recipe.id)
+                        ? "border-green-700 bg-green-700 text-white"
+                        : "border-stone-300 text-stone-300 hover:border-green-600 hover:text-green-600"
+                    }`}
+                  >
+                    {mealPlan.some((p) => p.recipeId === recipe.id) ? "✓" : "+"}
+                  </button>
                 </div>
               </div>
             </Link>

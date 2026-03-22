@@ -19,6 +19,17 @@ model Recipe {
   updatedAt    DateTime   @updatedAt
   cookLogs     CookLog[]
   comments     Comment[]
+  mealPlans    MealPlan[]
+}
+
+model MealPlan {
+  id        String   @id @default(cuid())
+  weekOf    String
+  recipeId  String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([weekOf, recipeId])
 }
 
 model CookLog {
