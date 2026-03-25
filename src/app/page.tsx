@@ -69,16 +69,11 @@ export default function HomePage() {
 
   async function toggleMealPlan(recipeId: string) {
     const isPlanned = mealPlan.some((p) => p.recipeId === recipeId);
-    const res = await fetch("/api/meal-plan", {
+    await fetch("/api/meal-plan", {
       method: isPlanned ? "DELETE" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ recipeId }),
     });
-    if (!res.ok && !isPlanned) {
-      const data = await res.json();
-      alert(data.error || "Failed to update meal plan");
-      return;
-    }
     loadMealPlan();
   }
 
@@ -150,16 +145,16 @@ export default function HomePage() {
             onClick={() => setMealPlanOpen(!mealPlanOpen)}
             className="w-full flex items-center justify-between p-5"
           >
-            <h2 className="font-semibold text-stone-800">This Week&apos;s Meals</h2>
+            <h2 className="font-semibold text-stone-800">Pinned Recipes</h2>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-stone-400">{mealPlan.length}/3 selected</span>
+              <span className="text-xs text-stone-400">{mealPlan.length} pinned</span>
               <span className={`text-stone-400 text-sm transition-transform ${mealPlanOpen ? "rotate-180" : ""}`}>&#9660;</span>
             </div>
           </button>
           {mealPlanOpen && (
             <div className="px-5 pb-5">
               {mealPlan.length === 0 ? (
-                <p className="text-stone-400 text-sm">No meals planned yet. Hit the + button on a recipe to add it.</p>
+                <p className="text-stone-400 text-sm">No recipes pinned yet. Hit the + button on a recipe to pin it.</p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {mealPlan.map((entry) => (
@@ -170,7 +165,7 @@ export default function HomePage() {
                       <button
                         onClick={() => toggleMealPlan(entry.recipeId)}
                         className="text-xs text-stone-400 hover:text-red-500 transition-colors"
-                        aria-label={`Remove ${entry.recipe.title} from this week`}
+                        aria-label={`Unpin ${entry.recipe.title}`}
                       >
                         Remove
                       </button>
@@ -306,8 +301,8 @@ export default function HomePage() {
                       e.stopPropagation();
                       toggleMealPlan(recipe.id);
                     }}
-                    aria-label={mealPlan.some((p) => p.recipeId === recipe.id) ? `Remove ${recipe.title} from this week` : `Add ${recipe.title} to this week`}
-                    title={mealPlan.some((p) => p.recipeId === recipe.id) ? "Remove from this week" : "Add to this week"}
+                    aria-label={mealPlan.some((p) => p.recipeId === recipe.id) ? `Unpin ${recipe.title}` : `Pin ${recipe.title}`}
+                    title={mealPlan.some((p) => p.recipeId === recipe.id) ? "Unpin" : "Pin"}
                     className={`text-sm font-bold w-7 h-7 flex items-center justify-center rounded-full border-2 transition-colors ${
                       mealPlan.some((p) => p.recipeId === recipe.id)
                         ? "border-green-700 bg-green-700 text-white"

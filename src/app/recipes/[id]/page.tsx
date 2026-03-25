@@ -166,7 +166,7 @@ export default function RecipeDetailPage() {
               : "border-green-300 text-green-700 hover:bg-green-50"
           }`}
         >
-          {isPlanned ? "Planned This Week" : "Add to This Week"}
+          {isPlanned ? "Pinned" : "Pin"}
         </button>
         <Link
           href={`/ai?recipeId=${id}`}

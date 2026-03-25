@@ -24,12 +24,9 @@ model Recipe {
 
 model MealPlan {
   id        String   @id @default(cuid())
-  weekOf    String
-  recipeId  String
+  recipeId  String   @unique
   recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
-
-  @@unique([weekOf, recipeId])
 }
 
 model CookLog {
