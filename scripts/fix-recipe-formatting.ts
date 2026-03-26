@@ -1,8 +1,11 @@
 import { PrismaClient } from "../src/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import path from "path";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
+import "dotenv/config";
 
-const adapter = new PrismaBetterSqlite3({ url: path.resolve(process.cwd(), "dev.db") });
+const adapter = new PrismaLibSql({
+  url: process.env.TURSO_DATABASE_URL!,
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
 const prisma = new PrismaClient({ adapter });
 
 function normalizeRecipeText(text: string, type: "ingredients" | "instructions"): string {

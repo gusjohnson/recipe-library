@@ -7,7 +7,7 @@ const client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 const PRIMARY_MODEL = "gemini-2.5-pro";
 const FALLBACK_MODEL = "gemini-2.5-flash";
 
-async function generateWithFallback(config: Parameters<typeof client.models.generateContent>[0]) {
+async function generateWithFallback(config: Omit<Parameters<typeof client.models.generateContent>[0], "model">) {
   for (const model of [PRIMARY_MODEL, FALLBACK_MODEL]) {
     try {
       console.log(`[AI] Using model: ${model}`);
@@ -72,6 +72,9 @@ ${recipe.instructions}
 
 ${message || "Please suggest ways to enhance or improve this recipe."}`;
 
+    console.log("[AI] Enhance system prompt:", systemPrompt);
+    console.log("[AI] Enhance user message:", userMessage);
+
     const response = await generateWithFallback({
       config: { systemInstruction: systemPrompt },
       contents: userMessage,
@@ -96,6 +99,10 @@ ${message || "Please suggest ways to enhance or improve this recipe."}`;
 Return a complete recipe as structured JSON. The markdown field should be a nicely formatted markdown version of the full recipe.
 Ingredients and instructions should be plain text suitable for storage (ingredients one per line, instructions as numbered steps). Use actual newline characters in the ingredients and instructions fields, NOT markdown bullet points or dashes.${libraryContext}${passedContext}`;
     const userMessage = message || "Suggest me an interesting recipe to try.";
+
+    console.log("[AI] System prompt:", systemPrompt);
+    console.log("[AI] User message:", userMessage);
+    console.log("[AI] Passed recipes:", passedRecipes);
 
     const response = await generateWithFallback({
       config: {
