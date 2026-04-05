@@ -80,7 +80,17 @@ ${message || "Please suggest ways to enhance or improve this recipe."}`;
       contents: userMessage,
     });
 
-    return NextResponse.json({ text: response.text });
+    const text = response.text ?? "";
+    await prisma.aIPrompt.create({
+      data: {
+        mode: "enhance",
+        prompt: message || "Please suggest ways to enhance or improve this recipe.",
+        response: text,
+        recipeId: recipe.id,
+      },
+    });
+
+    return NextResponse.json({ text });
   } else {
     const existingRecipes = await prisma.recipe.findMany({
       select: { title: true, tags: true },
@@ -127,6 +137,22 @@ Ingredients and instructions should be plain text suitable for storage (ingredie
     const parsed = JSON.parse(response.text ?? "{}");
     parsed.ingredients = normalizeRecipeText(parsed.ingredients, "ingredients");
     parsed.instructions = normalizeRecipeText(parsed.instructions, "instructions");
+
+    await prisma.aIPrompt.create({
+      data: {
+        mode: "suggest",
+        prompt: userMessage,
+        response: parsed.markdown,
+        recipeData: JSON.stringify({
+          title: parsed.title,
+          description: parsed.description,
+          ingredients: parsed.ingredients,
+          instructions: parsed.instructions,
+          tags: parsed.tags,
+        }),
+      },
+    });
+
     return NextResponse.json({ text: parsed.markdown, recipe: parsed });
   }
   } catch (err: unknown) {

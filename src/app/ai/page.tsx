@@ -19,6 +19,16 @@ interface SuggestedRecipe {
   tags?: string;
 }
 
+interface AIPromptHistory {
+  id: string;
+  mode: string;
+  prompt: string;
+  response: string;
+  recipeData: string | null;
+  createdAt: string;
+  recipe: { id: string; title: string } | null;
+}
+
 function AIAssistantContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -34,11 +44,20 @@ function AIAssistantContent() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [history, setHistory] = useState<AIPromptHistory[]>([]);
+  const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
+
+  function loadHistory() {
+    fetch("/api/ai/history?limit=50")
+      .then((r) => r.json())
+      .then(setHistory);
+  }
 
   useEffect(() => {
     fetch("/api/recipes")
       .then((r) => r.json())
       .then(setRecipes);
+    loadHistory();
   }, []);
 
   const selectedRecipe = recipes.find((r) => r.id === selectedRecipeId);
@@ -70,10 +89,29 @@ function AIAssistantContent() {
       if (!res.ok) throw new Error(data.error || "AI request failed. Please try again.");
       setResponseText(data.text ?? "");
       if (data.recipe) setSuggestedRecipe(data.recipe);
+      loadHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     }
     setLoading(false);
+  }
+
+  const [savingHistoryId, setSavingHistoryId] = useState<string | null>(null);
+
+  async function handleSaveFromHistory(h: AIPromptHistory) {
+    if (!h.recipeData) return;
+    setSavingHistoryId(h.id);
+    const recipe = JSON.parse(h.recipeData);
+    const res = await fetch("/api/recipes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(recipe),
+    });
+    if (res.ok) {
+      const saved = await res.json();
+      router.push(`/recipes/${saved.id}`);
+    }
+    setSavingHistoryId(null);
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -227,6 +265,58 @@ function AIAssistantContent() {
           </div>
           <div className="prose prose-stone prose-sm max-w-none">
             <ReactMarkdown>{responseText}</ReactMarkdown>
+          </div>
+        </div>
+      )}
+      {/* Prompt History */}
+      {history.length > 0 && (
+        <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mt-6">
+          <h2 className="font-semibold text-stone-700 text-sm uppercase tracking-wide mb-4">Recent Prompts</h2>
+          <div className="space-y-3">
+            {history.map((h) => (
+              <div key={h.id} className="border-b border-stone-100 pb-3 last:border-0 last:pb-0">
+                <button
+                  onClick={() => setExpandedHistoryId(expandedHistoryId === h.id ? null : h.id)}
+                  className="w-full text-left flex items-start justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                        h.mode === "enhance" ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"
+                      }`}>
+                        {h.mode === "enhance" ? "Enhance" : "Suggest"}
+                      </span>
+                      {h.recipe && (
+                        <span className="text-xs text-stone-400 truncate">{h.recipe.title}</span>
+                      )}
+                    </div>
+                    <p className="text-sm text-stone-700 line-clamp-1">{h.prompt}</p>
+                    <p className="text-xs text-stone-400 mt-0.5">{new Date(h.createdAt).toLocaleString()}</p>
+                  </div>
+                  <span className="text-stone-400 text-xs shrink-0 mt-1">
+                    {expandedHistoryId === h.id ? "Hide" : "Show"}
+                  </span>
+                </button>
+                {expandedHistoryId === h.id && (
+                  <div className="mt-3">
+                    {h.mode === "suggest" && h.recipeData && (
+                      <div className="mb-3">
+                        <button
+                          onClick={() => handleSaveFromHistory(h)}
+                          disabled={savingHistoryId === h.id}
+                          className="bg-green-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-green-800 transition-colors disabled:opacity-50"
+                        >
+                          {savingHistoryId === h.id ? "Saving..." : "Save Recipe"}
+                        </button>
+                      </div>
+                    )}
+                    <div className="prose prose-stone prose-sm max-w-none">
+                      <ReactMarkdown>{h.response}</ReactMarkdown>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}

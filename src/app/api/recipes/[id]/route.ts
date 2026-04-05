@@ -8,6 +8,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     include: {
       cookLogs: { orderBy: { cookedAt: "desc" } },
       comments: { orderBy: { createdAt: "desc" } },
+      aiPrompts: { where: { mode: "enhance" }, orderBy: { createdAt: "desc" } },
     },
   });
   if (!recipe) return NextResponse.json({ error: "Not found" }, { status: 404 });

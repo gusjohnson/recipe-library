@@ -20,6 +20,7 @@ model Recipe {
   cookLogs     CookLog[]
   comments     Comment[]
   mealPlans    MealPlan[]
+  aiPrompts    AIPrompt[]
 }
 
 model MealPlan {
@@ -45,4 +46,15 @@ model Comment {
   recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   content   String
   createdAt DateTime @default(now())
+}
+
+model AIPrompt {
+  id         String   @id @default(cuid())
+  mode       String
+  prompt     String
+  response   String
+  recipeData String?
+  recipeId   String?
+  recipe     Recipe?  @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
 
 interface CookLog {
   id: string;
@@ -17,6 +18,13 @@ interface Comment {
   createdAt: string;
 }
 
+interface Enhancement {
+  id: string;
+  prompt: string;
+  response: string;
+  createdAt: string;
+}
+
 interface Recipe {
   id: string;
   title: string;
@@ -28,6 +36,7 @@ interface Recipe {
   createdAt: string;
   cookLogs: CookLog[];
   comments: Comment[];
+  aiPrompts: Enhancement[];
 }
 
 export default function RecipeDetailPage() {
@@ -49,6 +58,9 @@ export default function RecipeDetailPage() {
   // Meal plan
   const [isPlanned, setIsPlanned] = useState(false);
   const [togglingPlan, setTogglingPlan] = useState(false);
+
+  // Enhancements
+  const [expandedEnhancement, setExpandedEnhancement] = useState<string | null>(null);
 
   // Delete confirmation
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -236,6 +248,36 @@ export default function RecipeDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Enhancement Ideas */}
+      {recipe.aiPrompts.length > 0 && (
+        <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
+          <h2 className="font-semibold text-stone-800 mb-4">Enhancement Ideas ({recipe.aiPrompts.length})</h2>
+          <div className="space-y-3">
+            {recipe.aiPrompts.map((e) => (
+              <div key={e.id} className="border-b border-stone-100 pb-3 last:border-0 last:pb-0">
+                <button
+                  onClick={() => setExpandedEnhancement(expandedEnhancement === e.id ? null : e.id)}
+                  className="w-full text-left flex items-start justify-between gap-2"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-stone-700">{e.prompt}</p>
+                    <p className="text-xs text-stone-400 mt-0.5">{new Date(e.createdAt).toLocaleString()}</p>
+                  </div>
+                  <span className="text-stone-400 text-xs shrink-0 mt-1">
+                    {expandedEnhancement === e.id ? "Hide" : "Show"}
+                  </span>
+                </button>
+                {expandedEnhancement === e.id && (
+                  <div className="prose prose-stone prose-sm max-w-none mt-3 pl-0">
+                    <ReactMarkdown>{e.response}</ReactMarkdown>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Cook Log */}
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
